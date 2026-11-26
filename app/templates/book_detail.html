@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 智能图书馆{% endblock %}
+{% block content %}
+<section class="detail">
+  <div class="detail-main">
+    <p class="crumb"><a href="/books">馆藏图书</a> / {{ book.category_name }}</p>
+    <h1>{{ book.title }}</h1>
+    <p class="authors">
+      {{ book.authors|map(attribute='name')|join('、') or '佚名' }}
+      · {{ book.publisher or '—' }} {{ book.publish_year or '' }}
+    </p>
+    <p class="isbn">ISBN {{ book.isbn }} · 馆藏位置 {{ book.shelf_location or '待分配' }}</p>
+    <p class="summary-full">{{ book.summary or '暂无简介' }}</p>
+
+    <div class="chips">
+      <span class="stock {{ 'ok' if book.available_copies > 0 and book.status == 'on_shelf' else 'none' }}">
+        {% if book.status != 'on_shelf' %}已下架{% else %}可借 {{ book.available_copies }} / {{ book.total_copies }}{% endif %}
+      </span>
+      <span class="chip">向量块 {{ book.vector_chunks|length }} 条</span>
+      {% for ch in book.vector_chunks %}<span class="chip">{{ ch.model_name }}</span>{% endfor %}
+    </div>
+
+    <div class="actions">
+      {% if active_loan %}
+        <span class="hint">你正在借阅这本书</span>
+        <a class="btn ghost" href="/loans">去我的借阅</a>
+      {% else %}
+        <form method="post" action="/books/{{ book.book_id }}/borrow">
+          <input type="hidden" name="back" value="/books/{{ book.book_id }}">
+          <button class="btn" {% if book.available_copies <= 0 or book.status != 'on_shelf' %}disabled{% endif %}>借这本书</button>
+        </form>
+      {% endif %}
+      <a class="btn ghost" href="/search?q={{ book.title|urlencode }}">找相似的书</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

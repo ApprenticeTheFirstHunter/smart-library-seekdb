@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}统计看板 · 智能图书馆{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>统计看板</h1>
+  <p class="muted">聚合查询来自业务表（图书、借阅、读者），检索效果数据来自 search_log。</p>
+</section>
+
+<section class="kpis">
+  <div class="kpi"><span>馆藏图书</span><strong>{{ stats.books }}</strong></div>
+  <div class="kpi"><span>馆藏册数</span><strong>{{ stats.copies }}</strong></div>
+  <div class="kpi"><span>注册读者</span><strong>{{ stats.readers }}</strong></div>
+  <div class="kpi"><span>在借</span><strong>{{ stats.borrowing }}</strong></div>
+  <div class="kpi {{ 'warn' if stats.overdue > 0 }}"><span>逾期</span><strong>{{ stats.overdue }}</strong></div>
+  <div class="kpi"><span>挂失</span><strong>{{ stats.lost }}</strong></div>
+  <div class="kpi"><span>罚金合计</span><strong>{{ '%.2f'|format(stats.fine_total) }}</strong></div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>热门图书（近 90 天借阅次数）</h2>
+    <table class="table compact">
+      <thead><tr><th>书名</th><th>分类</th><th>借阅次数</th></tr></thead>
+      <tbody>
+      {% for b in popular %}
+        <tr><td>{{ b.title }}</td><td>{{ b.category_name }}</td><td>{{ b.loan_count }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">近 90 天暂无借阅</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>分类馆藏与借出</h2>
+    <table class="table compact">
+      <thead><tr><th>分类</th><th>书目</th><th>册数</th><th>借出中</th></tr></thead>
+      <tbody>
+      {% for c in by_category %}
+        <tr><td>{{ c.category_name }}</td><td>{{ c.book_count }}</td><td>{{ c.copies }}</td><td>{{ c.borrowed }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>最近语义检索</h2>
+    <table class="table compact">
+      <thead><tr><th>查询</th><th>结果数</th><th>耗时</th></tr></thead>
+      <tbody>
+      {% for s in searches %}
+        <tr><td>{{ s.query_text }}</td><td>{{ s.result_count }}</td><td>{{ s.duration_ms }} ms</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">暂无检索记录</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>操作审计（含被拒绝的操作）</h2>
+    <table class="table compact">
+      <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>结果</th></tr></thead>
+      <tbody>
+      {% for a in audits %}
+        <tr>
+          <td>{{ a.created_at.strftime('%m-%d %H:%M') }}</td>
+          <td>{{ a.reader_name or '—' }}</td>
+          <td>{{ a.action }}</td>
+          <td>{% if a.result == 'success' %}<span class="badge">成功</span>
+              {% else %}<span class="badge bad">{{ a.result }}</span>{% endif %}</td>
+        </tr>
+      {% else %}<tr><td colspan="4" class="empty">暂无审计记录</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

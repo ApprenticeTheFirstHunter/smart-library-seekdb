@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# 环境与密钥
+.env
+*.local
+
+# 数据库与日志
+*.db
+seekdb.db/
+*.log
+logs/
+
+# 编辑器和系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 交付物
+*.zip
+*.mp4
+*.pptx

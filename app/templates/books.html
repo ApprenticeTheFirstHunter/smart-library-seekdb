@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ '智能找书' if mode == 'search' else '图书浏览' }}{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <h1>{{ '智能找书' if mode == 'search' else '馆藏图书' }}</h1>
+  <p class="muted">
+    {% if mode == 'search' %}用自然语言描述你想找的书，系统同时做向量语义检索与关键词检索，
+    再按加权分数融合排序。{% else %}支持按书名/简介关键词、分类、可借状态筛选。{% endif %}
+  </p>
+</section>
+
+<form class="searchbar" method="get" action="{{ '/search' if mode == 'search' else '/books' }}">
+  <input name="q" value="{{ q }}" placeholder="例如：推荐有关人工智能与未来社会的科幻小说">
+  <select name="category">
+    <option value="">全部分类</option>
+    {% for c in categories %}
+      <option value="{{ c.category_id }}" {% if category == c.category_id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}> 仅看可借</label>
+  <button class="btn" type="submit">检索</button>
+</form>
+
+{% if mode == 'search' and meta %}
+<section class="meta-line">
+  命中 {{ books|length }} 本 · 用时 {{ meta.elapsed_ms }} ms
+  · 候选：向量 {{ meta.vector_candidates }} / 关键词 {{ meta.keyword_candidates }}
+</section>
+{% endif %}
+
+<section class="grid">
+{% for b in books %}
+  <article class="book-card">
+    <div class="book-head">
+      <h3><a href="/books/{{ b.book_id }}">{{ b.title }}</a></h3>
+      <span class="tag">{{ b.category_name }}</span>
+    </div>
+    <p class="authors">{{ b.authors or '佚名' }} · {{ b.publisher or '—' }} {{ b.publish_year or '' }}</p>
+    <p class="summary">{{ (b.summary or '')[:90] }}{% if b.summary and b.summary|length > 90 %}…{% endif %}</p>
+    <div class="book-foot">
+      <span class="stock {{ 'ok' if b.available_copies > 0 and b.status == 'on_shelf' else 'none' }}">
+        {% if b.status != 'on_shelf' %}已下架{% elif b.available_copies > 0 %}可借 {{ b.available_copies }}/{{ b.total_copies }}{% else %}已借完{% endif %}
+      </span>
+      {% if b.hybrid_score %}
+        <span class="score" title="向量相似度 {{ b.vector_similarity }}；关键词得分 {{ b.keyword_score }}">
+          匹配度 {{ '%.2f'|format(b.hybrid_score) }}
+        </span>
+      {% endif %}
+      <a class="btn small" href="/books/{{ b.book_id }}">详情</a>
+    </div>
+    {% if b.match_reason %}<p class="reason">{{ b.match_reason }}</p>{% endif %}
+  </article>
+{% else %}
+  <p class="empty">没有匹配的图书，换个说法试试。</p>
+{% endfor %}
+</section>
+{% endblock %}

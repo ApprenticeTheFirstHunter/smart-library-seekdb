@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}借阅管理 · 智能图书馆{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>借阅管理</h1>
+  <p class="muted">可筛选状态、按书名/读者搜索；挂失会把该副本从馆藏总数中核销。</p>
+</section>
+
+<form class="searchbar" method="get" action="/admin/loans">
+  <input name="q" value="{{ q }}" placeholder="书名 / 读者姓名 / 读者证号">
+  <select name="status">
+    <option value="">全部状态</option>
+    <option value="borrowing" {% if status == 'borrowing' %}selected{% endif %}>借阅中</option>
+    <option value="returned" {% if status == 'returned' %}selected{% endif %}>已归还</option>
+    <option value="lost" {% if status == 'lost' %}selected{% endif %}>已挂失</option>
+  </select>
+  <button class="btn" type="submit">筛选</button>
+</form>
+
+<table class="table">
+  <thead><tr>
+    <th>#</th><th>图书</th><th>读者</th><th>借出</th><th>应还</th><th>状态</th><th>罚金</th><th>操作</th>
+  </tr></thead>
+  <tbody>
+  {% for l in loans %}
+    <tr class="{{ 'row-bad' if l.overdue_days > 0 }}">
+      <td>{{ l.loan_id }}</td>
+      <td>{{ l.title }}</td>
+      <td>{{ l.reader_name }}<div class="authors">{{ l.reader_no }}</div></td>
+      <td>{{ l.borrow_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ l.due_date.strftime('%Y-%m-%d') }}</td>
+      <td>
+        {% if l.status == 'borrowing' %}
+          {% if l.overdue_days > 0 %}<span class="badge bad">逾期 {{ l.overdue_days }} 天</span>
+          {% else %}<span class="badge">借阅中</span>{% endif %}
+        {% elif l.status == 'returned' %}<span class="badge muted">已归还</span>
+        {% else %}<span class="badge bad">已挂失</span>{% endif %}
+      </td>
+      <td>{{ '%.2f'|format(l.fine) }} 元</td>
+      <td class="ops">
+        {% if l.status == 'borrowing' %}
+          <form method="post" action="/admin/loans/{{ l.loan_id }}/lost">
+            <input name="fine" value="50" size="4" title="赔偿金额">
+            <button class="btn small danger">挂失</button>
+          </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">暂无记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

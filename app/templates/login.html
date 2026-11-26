@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}登录 · 智能图书馆{% endblock %}
+{% block content %}
+<section class="login-card">
+  <h1>登录</h1>
+  <p class="muted">管理员账号 admin / 123456；读者账号 reader001 ~ reader008 / 123456</p>
+  <form method="post" action="/login" class="stack">
+    <label>读者证号 / 账号<input name="reader_no" required autofocus placeholder="reader001"></label>
+    <label>密码<input name="password" type="password" required placeholder="123456"></label>
+    <button class="btn" type="submit">进入系统</button>
+  </form>
+</section>
+{% endblock %}

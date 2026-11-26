@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}我的借阅 · 智能图书馆{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>我的借阅</h1>
+  <p class="muted">应还日期临近或已逾期的记录会标红；逾期按 {{ '0.20' }} 元/天计罚金。</p>
+</section>
+
+<table class="table">
+  <thead><tr>
+    <th>图书</th><th>借出</th><th>应还</th><th>状态</th><th>续借</th><th>罚金</th><th>操作</th>
+  </tr></thead>
+  <tbody>
+  {% for l in loans %}
+    <tr class="{{ 'row-bad' if l.overdue_days > 0 }}">
+      <td><a href="/books/{{ l.book_id }}">{{ l.title }}</a></td>
+      <td>{{ l.borrow_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ l.due_date.strftime('%Y-%m-%d') }}</td>
+      <td>
+        {% if l.status == 'borrowing' %}
+          {% if l.overdue_days > 0 %}<span class="badge bad">逾期 {{ l.overdue_days }} 天</span>
+          {% else %}<span class="badge">借阅中</span>{% endif %}
+        {% elif l.status == 'returned' %}<span class="badge muted">已归还</span>
+        {% else %}<span class="badge bad">已挂失</span>{% endif %}
+      </td>
+      <td>{{ l.renew_count }} 次</td>
+      <td>{{ '%.2f'|format(l.fine) }} 元</td>
+      <td class="ops">
+        {% if l.status == 'borrowing' %}
+          <form method="post" action="/loans/{{ l.loan_id }}/return">
+            <input type="hidden" name="back" value="/loans">
+            <button class="btn small">归还</button>
+          </form>
+          {% if l.overdue_days == 0 and l.renew_count < 2 %}
+          <form method="post" action="/loans/{{ l.loan_id }}/renew">
+            <input type="hidden" name="back" value="/loans">
+            <button class="btn small ghost">续借</button>
+          </form>
+          {% endif %}
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">暂无借阅记录，去<a href="/books">馆藏图书</a>挑一本吧。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

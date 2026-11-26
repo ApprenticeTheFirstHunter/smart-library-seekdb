@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}图书管理 · 智能图书馆{% endblock %}
+{% block content %}
+<section class="page-head row">
+  <div>
+    <h1>图书管理</h1>
+    <p class="muted">新增/修改图书时会在同一事务内重建该书向量；删除时向量随外键级联清理。</p>
+  </div>
+  <a class="btn" href="/admin/books/new">新增图书</a>
+</section>
+
+<form class="searchbar" method="get" action="/admin/books">
+  <input name="q" value="{{ q }}" placeholder="按书名 / 简介筛选">
+  <button class="btn" type="submit">筛选</button>
+</form>
+
+<table class="table">
+  <thead><tr>
+    <th>#</th><th>书名</th><th>分类</th><th>馆藏</th><th>可借</th><th>状态</th><th>操作</th>
+  </tr></thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td>{{ b.book_id }}</td>
+      <td><a href="/books/{{ b.book_id }}">{{ b.title }}</a><div class="authors">{{ b.authors or '佚名' }}</div></td>
+      <td>{{ b.category_name }}</td>
+      <td>{{ b.total_copies }}</td>
+      <td>{{ b.available_copies }}</td>
+      <td>{% if b.status == 'on_shelf' %}<span class="badge">在架</span>{% else %}<span class="badge muted">下架</span>{% endif %}</td>
+      <td class="ops">
+        <a class="btn small ghost" href="/admin/books/{{ b.book_id }}/edit">编辑</a>
+        <form method="post" action="/admin/books/{{ b.book_id }}/delete"
+              onsubmit="return confirm('确认删除《{{ b.title }}》？');">
+          <button class="btn small danger">删除</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">暂无图书</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

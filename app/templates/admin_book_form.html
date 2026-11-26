@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑图书' if book else '新增图书' }} · 智能图书馆{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>{{ '编辑图书' if book else '新增图书' }}</h1>
+  <p class="muted">保存后系统会自动重建该书的语义向量（512 维），无需手工触发。</p>
+</section>
+
+<form class="form-grid" method="post" action="/admin/books/save">
+  {% if book %}<input type="hidden" name="book_id" value="{{ book.book_id }}">{% endif %}
+  <label>书名 *<input name="title" required value="{{ book.title if book else '' }}"></label>
+  <label>ISBN *<input name="isbn" required value="{{ book.isbn if book else '' }}"></label>
+  <label>分类 *
+    <select name="category_id" required>
+      {% for c in categories %}
+        <option value="{{ c.category_id }}" {% if book and book.category_id == c.category_id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>作者（逗号分隔）<input name="authors" value="{{ book.author_text if book else '' }}" placeholder="刘慈欣"></label>
+  <label>出版社<input name="publisher" value="{{ book.publisher if book else '' }}"></label>
+  <label>出版年份<input name="publish_year" type="number" value="{{ book.publish_year if book else '' }}"></label>
+  <label>馆藏数量 *<input name="total_copies" type="number" min="1" required value="{{ book.total_copies if book else 1 }}"></label>
+  <label>馆藏位置<input name="shelf_location" value="{{ book.shelf_location if book else '' }}" placeholder="A-01-03"></label>
+  <label>状态
+    <select name="status">
+      <option value="on_shelf" {% if book and book.status == 'on_shelf' %}selected{% endif %}>在架</option>
+      <option value="off_shelf" {% if book and book.status == 'off_shelf' %}selected{% endif %}>下架</option>
+    </select>
+  </label>
+  <label class="full">内容简介（同时用于向量化与关键词检索）
+    <textarea name="summary" rows="6">{{ book.summary if book else '' }}</textarea>
+  </label>
+  <div class="full actions">
+    <button class="btn" type="submit">保存</button>
+    <a class="btn ghost" href="/admin/books">返回</a>
+  </div>
+</form>
+{% endblock %}
