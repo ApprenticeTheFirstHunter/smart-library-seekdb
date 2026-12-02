@@ -1,5 +1,8 @@
 # 智能图书馆管理系统（SmartLib × SeekDB）
 
+> 数据库系统实验 · 数智系统综合应用实验（题目一）
+> 仓库：<https://github.com/ApprenticeTheFirstHunter/smart-library-seekdb>
+
 数据库系统课程「数智系统综合应用实验」作品：以关系数据库为核心完成图书、读者、借还业务，
 并用 **SeekDB 的向量列 + HNSW 索引 + IK 全文索引** 实现「用一句话找书」的混合语义检索。
 
