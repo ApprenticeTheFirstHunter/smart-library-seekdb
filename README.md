@@ -40,7 +40,9 @@ smart-library/
 │   └── 03-queries.sql       # 演示与答辩用查询（JOIN、聚合、混合检索）
 ├── scripts/
 │   ├── init_db.py           # 一键建库 + 导数据 + 生成向量 + 一致性校验
-│   └── reindex_vectors.py   # 全量重建向量
+│   ├── reindex_vectors.py   # 全量重建向量
+│   ├── check_vector_index.py# 精确检索 vs 近似检索的执行计划对比
+│   └── lab0_demo.py         # 实验 0 全流程（自检/建表/CRUD/向量检索/真实模型）
 ├── tests/run_tests.py       # 16 项业务/事务/检索测试
 └── docs/                    # 需求分析、数据库设计、技术方案、实验报告
 ```
@@ -107,6 +109,25 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 python3 tests/run_tests.py       # 覆盖借还、权限、并发、事务回滚、向量同步、排序
 python3 scripts/init_db.py       # 测试会改数据，重跑前重置
 ```
+
+### 5. 实验 0 复跑
+
+```bash
+python3 scripts/lab0_demo.py     # 一条命令跑完 实验0 六个步骤，输出即报告中的数据
+```
+
+脚本会在 `lab0_demo` 演示库里建表、写入、检索并打印执行计划，结束时自动清理，不影响 `smartlib`。
+步骤 5 用真实的 bge-small-zh-v1.5 做中文语义检索，需要能联网下载模型（首次约 100 MB）。
+
+## 文件索引
+
+| 文件 | 内容 |
+| --- | --- |
+| `docs/01-需求分析.md` | 角色、业务流程、15 类异常 |
+| `docs/02-数据库设计.md` | ER 图、关系模式、约束、索引、事务 |
+| `docs/03-技术方案.md` | 架构、混合检索算法、性能实测、踩坑记录 |
+| `docs/05-阶段性实验报告.docx` | 中期检查报告（完整版） |
+| `docs/05-阶段性实验报告-提交版.md` | 提交框用 1000 字版本 |
 
 ## 演示脚本（现场验收 3 分钟版）
 

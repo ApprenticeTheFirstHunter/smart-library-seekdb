@@ -121,18 +121,20 @@ INSERT INTO reader (reader_id, reader_no, name, password_hash, role, status, max
 
 
 -- ---------- 借阅记录（available_copies 已按“借阅中”数量扣减） ----------
+-- 日期全部相对当前时间生成，保证任何时间初始化数据都包含
+-- “正常在借 / 逾期 12 天 / 逾期 7 天 / 已归还 / 已挂失”五种状态，演示与测试不随时间失效。
 INSERT INTO loan (loan_id, reader_id, book_id, borrow_date, due_date, return_date, renew_count, status, fine, operator_id, remark) VALUES
- (1, 3, 9,  '2026-11-20 10:12:00', '2026-12-20 10:12:00', NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
- (2, 4, 9,  '2026-11-22 15:30:00', '2026-12-22 15:30:00', NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
- (3, 5, 1,  '2026-10-15 09:00:00', '2026-11-14 09:00:00', NULL, 0, 'borrowing', 0.00, 1, '已逾期 12 天'),
- (4, 6, 17, '2026-09-01 14:20:00', '2026-10-01 14:20:00', '2026-09-28 16:00:00', 0, 'returned', 0.00, 1, '按期归还'),
- (5, 7, 21, '2026-09-10 11:05:00', '2026-10-10 11:05:00', NULL, 1, 'borrowing', 0.00, 1, '续借一次后逾期'),
- (6, 8, 26, '2026-08-01 10:00:00', '2026-09-01 10:00:00', NULL, 0, 'lost', 45.00, 1, '图书丢失，已赔偿'),
- (7, 9, 10, '2026-11-25 16:40:00', '2026-12-25 16:40:00', NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
- (8, 2, 3,  '2026-11-10 13:15:00', '2026-12-10 13:15:00', NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
- (9, 3, 19, '2026-11-01 09:40:00', '2026-12-01 09:40:00', NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
- (10, 6, 14, '2026-10-20 14:00:00', '2026-11-19 14:00:00', NULL, 0, 'borrowing', 0.00, 1, '已逾期 7 天'),
- (11, 4, 22, '2025-05-01 10:00:00', '2025-06-01 10:00:00', '2025-05-28 10:00:00', 0, 'returned', 0.00, 1, '历史记录，按期归还');
+ (1, 3, 9,  DATE_SUB(NOW(), INTERVAL 6 DAY),  DATE_ADD(NOW(), INTERVAL 24 DAY), NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
+ (2, 4, 9,  DATE_SUB(NOW(), INTERVAL 8 DAY),  DATE_ADD(NOW(), INTERVAL 22 DAY), NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
+ (3, 5, 1,  DATE_SUB(NOW(), INTERVAL 42 DAY), DATE_SUB(NOW(), INTERVAL 12 DAY), NULL, 0, 'borrowing', 0.00, 1, '已逾期 12 天'),
+ (4, 6, 17, DATE_SUB(NOW(), INTERVAL 92 DAY), DATE_SUB(NOW(), INTERVAL 62 DAY), DATE_SUB(NOW(), INTERVAL 65 DAY), 0, 'returned', 0.00, 1, '按期归还'),
+ (5, 7, 21, DATE_SUB(NOW(), INTERVAL 78 DAY), DATE_SUB(NOW(), INTERVAL 48 DAY), NULL, 1, 'borrowing', 0.00, 1, '续借一次后逾期'),
+ (6, 8, 26, DATE_SUB(NOW(), INTERVAL 120 DAY),DATE_SUB(NOW(), INTERVAL 90 DAY), NULL, 0, 'lost', 45.00, 1, '图书丢失，已赔偿'),
+ (7, 9, 10, DATE_SUB(NOW(), INTERVAL 7 DAY),  DATE_ADD(NOW(), INTERVAL 23 DAY), NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
+ (8, 2, 3,  DATE_SUB(NOW(), INTERVAL 21 DAY), DATE_ADD(NOW(), INTERVAL 9 DAY),  NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
+ (9, 3, 19, DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_ADD(NOW(), INTERVAL 20 DAY), NULL, 0, 'borrowing', 0.00, 1, '正常在借'),
+ (10, 6, 14, DATE_SUB(NOW(), INTERVAL 37 DAY),DATE_SUB(NOW(), INTERVAL 7 DAY),  NULL, 0, 'borrowing', 0.00, 1, '已逾期 7 天'),
+ (11, 4, 22, DATE_SUB(NOW(), INTERVAL 400 DAY),DATE_SUB(NOW(), INTERVAL 370 DAY),DATE_SUB(NOW(), INTERVAL 372 DAY), 0, 'returned', 0.00, 1, '历史记录，按期归还');
 
 -- ---------- 一致性说明 ----------
 -- 可借数量校验（available_copies = total_copies - 借阅中记录数）由
